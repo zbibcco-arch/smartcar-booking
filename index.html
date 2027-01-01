@@ -1,0 +1,1684 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#12205C" />
+<title>스마트카서비스 예약 신청</title>
+<style>
+  :root {
+    --yellow: #FFD400;
+    --navy: #12205C;
+    --navy-light: #1E3282;
+    --bg: #F8F9FC;
+    --card: #FFFFFF;
+    --text: #141A2E;
+    --sub: #565F73;
+    --line: #E2E6F0;
+    --soft-yellow: #FFF7CC;
+    --soft-navy: #E8ECF8;
+    --ok: #1B7F4B;
+    --ok-bg: #E3F5EA;
+    --err: #C62828;
+    --err-bg: #FFEBEE;
+    --shadow: 0 2px 10px rgba(18, 32, 92, 0.06);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #EAEDF5;
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+  }
+
+  button, input, textarea { font-family: inherit; }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--navy);
+    outline-offset: 2px;
+  }
+  .btn-primary:focus-visible, .slot:focus-visible, .topbar :focus-visible {
+    outline-color: var(--yellow);
+  }
+
+  .app {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 0 28px rgba(18, 32, 92, 0.10);
+  }
+
+  /* ---------- 상단 바 ---------- */
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .brand { min-width: 0; }
+  .brand-name {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .brand-sub {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.82);
+    margin-top: 2px;
+  }
+  .top-pill {
+    background: var(--yellow);
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex: none;
+  }
+
+  /* ---------- 데모 안내 ---------- */
+  .demo-bar {
+    background: var(--soft-yellow);
+    color: var(--navy);
+    border-bottom: 1px solid #F0DF8A;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 16px;
+    text-align: center;
+    line-height: 1.45;
+  }
+  .demo-bar strong { font-weight: 800; margin-right: 4px; }
+
+  /* ---------- 히어로 ---------- */
+  .hero {
+    background: var(--yellow);
+    color: var(--navy);
+    padding: 20px 18px 18px;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+  .hero p {
+    margin: 7px 0 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .hero-note {
+    margin-top: 11px;
+    background: rgba(18, 32, 92, 0.09);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    word-break: keep-all;
+  }
+
+  /* ---------- 본문 ---------- */
+  .wrap {
+    padding: 14px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  /* ---------- 매장 정보 ---------- */
+  .info-card { padding: 6px 16px; }
+  .info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    color: inherit;
+    text-decoration: none;
+    min-height: 44px;
+  }
+  .info-row:last-child { border-bottom: 0; }
+  .info-row svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    color: var(--navy);
+  }
+  .info-body { min-width: 0; flex: 1; }
+  .info-main { font-size: 14px; font-weight: 700; line-height: 1.45; }
+  .info-sub { font-size: 12.5px; font-weight: 500; color: var(--sub); margin-top: 2px; }
+  .info-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .call-chip {
+    flex: none;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--navy);
+    color: var(--yellow);
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  /* ---------- 단계 ---------- */
+  .step { scroll-margin-top: 72px; }
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 2px 2px 10px;
+  }
+  .step-num {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--yellow);
+    font-size: 13px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--navy);
+    scroll-margin-top: 84px;
+  }
+  .step-side {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+  .hint {
+    margin: 4px 2px 0;
+    font-size: 12.5px;
+    color: var(--sub);
+    line-height: 1.45;
+    word-break: keep-all;
+  }
+
+  /* ---------- 날짜 선택 (월간 달력) ---------- */
+  .cal-card { padding: 8px 10px 12px; }
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .cal-title {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--navy);
+    line-height: 1.3;
+  }
+  .cal-nav {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+  }
+  .cal-nav svg { width: 20px; height: 20px; }
+  .cal-nav:active:not(:disabled) { transform: scale(0.94); background: var(--soft-navy); }
+  .cal-nav:disabled { opacity: 0.32; cursor: not-allowed; background: #F4F5F9; }
+  .cal-week,
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .cal-week { margin-top: 4px; }
+  .cal-week span {
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--sub);
+    padding: 4px 0 6px;
+    line-height: 1.2;
+  }
+  .cal-week .cal-wd-sun { color: #C8363A; }
+  .cal-week .cal-wd-sat { color: #2456C9; }
+  .cal-grid { row-gap: 3px; column-gap: 2px; }
+  .cal-day {
+    min-width: 0;
+    min-height: 46px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 0 3px;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s, transform 0.08s;
+  }
+  .cal-day:active:not(:disabled) { transform: scale(0.93); }
+  .cal-blank { cursor: default; pointer-events: none; }
+  .cal-num {
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .cal-tag {
+    height: 13px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 13px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: var(--sub);
+  }
+  /* 지난 날짜 · 신청 기간(오늘~+30일) 밖 날짜 : 흐리게, 클릭 불가 */
+  .cal-day.is-out,
+  .cal-day.is-out .cal-tag { color: #A9B0C0; }
+  .cal-day.is-out { cursor: not-allowed; }
+  /* 일요일 정기휴무 : 흐린 빨강, 클릭 불가 */
+  .cal-day.is-off { background: #FBF3F3; color: #C2645F; cursor: not-allowed; }
+  .cal-day.is-off .cal-tag { color: #C2645F; }
+  /* 전체 슬롯 마감된 날 */
+  .cal-day.is-full { background: #F1F3F8; color: #6B7489; }
+  .cal-day.is-full .cal-tag { color: #A14B50; }
+  /* 오늘 */
+  .cal-day.is-today { box-shadow: inset 0 0 0 1.5px var(--navy); }
+  .cal-day.is-today:not(.is-off):not(.is-selected) .cal-tag { color: var(--navy); }
+  /* 선택된 날짜 : 남색 배경 + 노랑/흰 글자 */
+  .cal-day.is-selected {
+    background: var(--navy);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(18, 32, 92, 0.22);
+  }
+  .cal-day.is-selected .cal-tag { color: var(--yellow); }
+
+  /* ---------- 시간 선택 ---------- */
+  .slot-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .slot {
+    min-height: 58px;
+    border-radius: 14px;
+    border: 1.5px solid #C4CBE0;
+    background: #fff;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 13px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+  }
+  .slot:active:not(:disabled) { transform: scale(0.98); }
+  .slot-time { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+  .slot-state {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ok);
+    background: var(--ok-bg);
+    padding: 3px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .slot[aria-pressed="true"] {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(18, 32, 92, 0.22);
+  }
+  .slot[aria-pressed="true"] .slot-state { background: var(--yellow); color: var(--navy); }
+  .slot:disabled { cursor: not-allowed; }
+  .slot.is-booked { background: #EFF1F6; border-color: #E2E6F0; color: #6B7489; }
+  .slot.is-booked .slot-time { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .slot.is-booked .slot-state { background: #E1E4EC; color: #4F586D; }
+  .slot.is-past { background: #F4F5F9; border-color: #EAECF2; color: #7C8598; }
+  .slot.is-past .slot-state { background: #E9EBF1; color: #565F73; }
+  .slot.skeleton {
+    border-color: var(--line);
+    background: linear-gradient(90deg, #EEF0F6 25%, #F7F8FC 37%, #EEF0F6 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.2s ease infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: 0 0; }
+  }
+
+  /* ---------- 안내 상자 ---------- */
+  .notice {
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-top: 10px;
+    word-break: keep-all;
+  }
+  .notice.info, .notice.warn { background: var(--soft-yellow); color: var(--navy); }
+  .notice.error { background: var(--err-bg); color: #9B1C1C; }
+  .notice-btn {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* ---------- 입력 폼 ---------- */
+  .form-card { padding: 16px; }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .field .opt {
+    margin-left: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sub);
+  }
+  .input {
+    display: block;
+    width: 100%;
+    min-height: 50px;
+    border: 1.5px solid #C9CFE0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 16px;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .input::placeholder { color: #8A92A6; }
+  .input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(18, 32, 92, 0.12); }
+  .input[aria-invalid="true"] { border-color: var(--err); background: #FFF8F8; }
+  textarea.input { min-height: 96px; resize: vertical; line-height: 1.5; }
+  .err {
+    display: none;
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--err);
+  }
+  .err.show { display: block; }
+
+  .picked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 10px;
+    background: var(--soft-navy);
+    border-radius: 12px;
+    padding: 11px 14px;
+    margin: 2px 0 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .picked.empty { background: #F1F3F8; color: var(--sub); font-weight: 600; justify-content: flex-start; }
+  .picked-val { font-weight: 800; }
+
+  .btn-primary {
+    width: 100%;
+    min-height: 54px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--navy);
+    color: var(--yellow);
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 16px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.08s, opacity 0.15s;
+  }
+  .btn-primary:active:not(:disabled) { transform: scale(0.985); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-outline {
+    width: 100%;
+    min-height: 54px;
+    border: 1.5px solid var(--navy);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--navy);
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 16px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.08s;
+  }
+  .btn-outline:active { transform: scale(0.985); }
+  .btn-text {
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: var(--sub);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    padding: 10px;
+  }
+  .fineprint {
+    margin: 10px 2px 0;
+    font-size: 12.5px;
+    color: var(--sub);
+    line-height: 1.5;
+    text-align: center;
+    word-break: keep-all;
+  }
+  .fineprint b { color: var(--navy); font-weight: 700; }
+  #submitError { margin: 0 0 12px; }
+
+  /* ---------- 신청 완료 화면 ---------- */
+  .done-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 26px 18px 20px;
+    text-align: center;
+    margin-top: 4px;
+  }
+  .done-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+  }
+  .done-icon svg { width: 32px; height: 32px; }
+  .done-card h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -0.02em;
+  }
+  .done-card h2:focus { outline: none; }
+  .done-sub {
+    margin: 8px 0 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+  .done-note {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--sub);
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+  .summary {
+    margin: 18px 0 0;
+    padding: 2px 14px;
+    text-align: left;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .summary .row {
+    display: flex;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .summary .row:last-child { border-bottom: 0; }
+  .summary dt { flex: 0 0 78px; margin: 0; color: var(--sub); font-weight: 600; }
+  .summary dd { flex: 1; min-width: 0; margin: 0; font-weight: 700; word-break: break-word; white-space: pre-wrap; }
+  .done-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .done-actions .btn-text { align-self: center; }
+  .footer {
+    margin-top: 4px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--sub);
+    line-height: 1.5;
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-name">스마트카서비스</div>
+      <div class="brand-sub">전주 수입차 정비 전문</div>
+    </div>
+    <span class="top-pill">온라인 예약</span>
+  </header>
+
+  <div class="demo-bar" id="demoBar" hidden>
+    <strong>데모 미리보기</strong>실제 예약은 저장되지 않아요
+  </div>
+
+  <section class="hero">
+    <h1>정비 예약 신청</h1>
+    <p>원하는 날짜와 시간을 고르면<br />사장님 확인 후 <b>확정 안내 문자</b>를 보내드려요.</p>
+    <div class="hero-note">부품 확인이나 작업 시간에 따라 예약 시간이 조정될 수 있어요.</div>
+  </section>
+
+  <main class="wrap">
+    <!-- ===== 예약 작성 화면 ===== -->
+    <div id="bookScreen">
+      <section class="card info-card" aria-label="매장 정보">
+        <div class="info-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          <div class="info-body">
+            <div class="info-main">전북 전주시 덕진구 온고을로 561</div>
+            <a class="info-link" href="https://naver.me/GsTWDgqX" target="_blank" rel="noopener">네이버 지도로 길찾기</a>
+          </div>
+        </div>
+        <div class="info-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+          <div class="info-body">
+            <div class="info-main">월~금 09:00 ~ 19:00 · 토 09:00 ~ 14:00</div>
+            <div class="info-sub">일요일 정기휴무 · 점심시간 없음</div>
+          </div>
+        </div>
+        <a class="info-row" href="tel:050714269054" aria-label="전화 문의 0507-1426-9054">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.4 2.1L8 9.7a16 16 0 0 0 6.3 6.3l1.3-1.3a2 2 0 0 1 2.1-.4c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/></svg>
+          <div class="info-body">
+            <div class="info-main">0507-1426-9054</div>
+            <div class="info-sub">전화로 바로 문의하기</div>
+          </div>
+          <span class="call-chip">전화</span>
+        </a>
+      </section>
+
+      <section class="step" aria-labelledby="lblDate" style="margin-top:16px">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h2 id="lblDate">날짜 선택</h2>
+        </div>
+        <div class="card cal-card">
+          <div class="cal-head">
+            <button type="button" class="cal-nav" id="calPrev" aria-label="이전 달">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <div class="cal-title" id="calTitle" aria-live="polite"></div>
+            <button type="button" class="cal-nav" id="calNext" aria-label="다음 달">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <div class="cal-week" aria-hidden="true">
+            <span class="cal-wd-sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="cal-wd-sat">토</span>
+          </div>
+          <div class="cal-grid" id="calGrid" role="group" aria-label="예약 날짜 달력"></div>
+        </div>
+        <p class="hint">오늘부터 30일 뒤까지 신청할 수 있어요. 일요일은 정기휴무예요.</p>
+      </section>
+
+      <section class="step" id="timeStep" aria-labelledby="lblTime" style="margin-top:16px">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h2 id="lblTime">시간 선택</h2>
+          <span class="step-side" id="selectedDateLabel"></span>
+        </div>
+        <div class="notice warn" id="slotNotice" role="status" hidden></div>
+        <div id="slotArea" aria-live="polite"></div>
+      </section>
+
+      <section class="step" aria-labelledby="lblInfo" style="margin-top:16px">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h2 id="lblInfo">예약자 정보</h2>
+        </div>
+        <form class="card form-card" id="bookForm" novalidate>
+          <div class="field">
+            <label for="fName">이름</label>
+            <input class="input" id="fName" name="name" type="text" autocomplete="name" maxlength="20" placeholder="예: 홍길동" aria-describedby="err-name" />
+            <p class="err" id="err-name"></p>
+          </div>
+          <div class="field">
+            <label for="fPhone">연락처</label>
+            <input class="input" id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="13" placeholder="010-0000-0000" aria-describedby="err-phone" />
+            <p class="err" id="err-phone"></p>
+          </div>
+          <div class="field">
+            <label for="fCar">차종</label>
+            <input class="input" id="fCar" name="carModel" type="text" autocomplete="off" maxlength="40" placeholder="예: BMW 520i" aria-describedby="err-carModel" />
+            <p class="err" id="err-carModel"></p>
+          </div>
+          <div class="field">
+            <label for="fPlate">차량번호</label>
+            <input class="input" id="fPlate" name="plate" type="text" autocomplete="off" maxlength="16" placeholder="예: 12가 3456" autocapitalize="characters" aria-describedby="err-plate" />
+            <p class="err" id="err-plate"></p>
+          </div>
+          <div class="field">
+            <label for="fNote">증상·요청 사항<span class="opt">선택</span></label>
+            <textarea class="input" id="fNote" name="note" rows="3" maxlength="300" placeholder="예: 엔진 경고등이 켜졌어요" aria-describedby="err-note"></textarea>
+            <p class="err" id="err-note"></p>
+          </div>
+
+          <div class="picked empty" id="pickedSummary" aria-live="polite"><span>날짜와 시간을 먼저 골라 주세요</span></div>
+
+          <div class="notice error" id="submitError" role="alert" hidden></div>
+
+          <button type="submit" class="btn-primary" id="submitBtn" disabled>예약 신청하기</button>
+          <p class="fineprint">사장님 확인 후 <b>확정 안내 문자</b>를 보내드려요.<br />부품 확인이나 작업 시간에 따라 시간이 조정될 수 있어요.</p>
+        </form>
+      </section>
+    </div>
+
+    <!-- ===== 신청 완료 화면 ===== -->
+    <div id="doneScreen" hidden>
+      <div class="done-card">
+        <div class="done-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>
+        </div>
+        <h2 id="doneTitle" tabindex="-1">예약 신청 완료</h2>
+        <p class="done-sub">사장님 확인 후 <b>확정 안내 문자</b>를 보내드립니다.</p>
+        <p class="done-note">부품 확인이나 작업 시간에 따라 예약 시간이 조정될 수 있어요.</p>
+
+        <dl class="summary" id="doneSummary"></dl>
+
+        <div class="done-actions">
+          <a class="btn-primary" href="https://naver.me/GsTWDgqX" target="_blank" rel="noopener">네이버 지도 길찾기</a>
+          <a class="btn-outline" href="tel:050714269054">전화 문의 · 0507-1426-9054</a>
+          <button type="button" class="btn-text" id="againBtn">다른 예약 신청하기</button>
+        </div>
+        <p class="fineprint" id="doneDemoNote" hidden>데모 미리보기라 실제로 저장된 예약은 아니에요.</p>
+      </div>
+    </div>
+
+    <p class="footer">스마트카서비스 · 전북 전주시 덕진구 온고을로 561</p>
+  </main>
+</div>
+
+<noscript>
+  <p style="text-align:center;padding:20px">예약 페이지를 보려면 브라우저의 자바스크립트를 켜 주세요. 전화 문의: 0507-1426-9054</p>
+</noscript>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =====================================================================
+   *  설정
+   * ===================================================================== */
+
+  // Apps Script를 배포하고 받은 "웹 앱 URL"(https://script.google.com/macros/s/.../exec)을
+  // 아래 따옴표 안에 붙여넣으세요.
+  // 비워 두면 자동으로 데모(미리보기) 모드로 동작합니다.
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzVa7KC3NYE2SvSMu2TyQvzmE36FBZBytKQm1l7e9UGb4khaHfzzz1CPF-Ez8tgXXyE/exec";
+
+  const SHOP = {
+    name: "스마트카서비스",
+    phone: "0507-1426-9054",
+    phoneHref: "tel:050714269054",
+    mapUrl: "https://naver.me/GsTWDgqX"
+  };
+
+  // 요일별 영업시간 [여는 시, 닫는 시) — 시작 시각 1시간 단위 슬롯
+  // 0=일요일(정기휴무), 1=월 ... 6=토, 점심시간 없음
+  const SLOT_HOURS = {
+    1: [9, 19], 2: [9, 19], 3: [9, 19], 4: [9, 19], 5: [9, 19],
+    6: [9, 14]
+  };
+  const SLOT_MINUTES = 60;
+  const DAYS_AHEAD = 30;
+  const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
+
+  const IS_DEMO = APPS_SCRIPT_URL.trim() === "";
+  const DEMO_KEY = "smartcar-booking-demo-v1";
+
+  /* =====================================================================
+   *  작은 도우미들
+   * ===================================================================== */
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function toDateStr(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function parseDateStr(s) {
+    const p = String(s).split("-");
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function parseJsonSafe(text) {
+    if (!text) return null;
+    try { return JSON.parse(text); } catch (e) {
+      // JSONP 형태로 감싸져 오는 경우도 대비
+      const m = /^[\s\S]*?\((\{[\s\S]*\})\)\s*;?\s*$/.exec(text);
+      if (m) { try { return JSON.parse(m[1]); } catch (e2) { return null; } }
+      return null;
+    }
+  }
+
+  // localStorage는 환경(미니앱·시크릿 모드 등)에 따라 막혀 있을 수 있어 항상 안전하게 감쌉니다.
+  const memStore = {};
+  function storageGet(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null; }
+  }
+  function storageSet(key, value) {
+    try { window.localStorage.setItem(key, value); } catch (e) { memStore[key] = value; }
+  }
+
+  function digitsOnly(s) { return String(s || "").replace(/[^0-9]/g, ""); }
+  function slotMinutes(time) { const p = time.split(":"); return Number(p[0]) * 60 + Number(p[1]); }
+  function endTimeOf(time) {
+    const total = slotMinutes(time) + SLOT_MINUTES;
+    return pad2(Math.floor(total / 60)) + ":" + pad2(total % 60);
+  }
+  function slotsForDateStr(dateStr) {
+    const d = parseDateStr(dateStr);
+    const hours = SLOT_HOURS[d.getDay()];
+    if (!hours) return [];
+    const out = [];
+    for (let h = hours[0]; h + 1 <= hours[1]; h++) out.push(pad2(h) + ":00");
+    return out;
+  }
+  function isPastSlot(dateStr, time) {
+    const now = new Date();
+    const todayStr = toDateStr(now);
+    if (dateStr < todayStr) return true;
+    if (dateStr > todayStr) return false;
+    return now.getHours() * 60 + now.getMinutes() >= slotMinutes(time);
+  }
+  function dateLabelLong(dateStr) {
+    const d = parseDateStr(dateStr);
+    return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DAY_NAMES[d.getDay()] + ")";
+  }
+  function dateLabelShort(dateStr) {
+    const d = parseDateStr(dateStr);
+    return (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DAY_NAMES[d.getDay()] + ")";
+  }
+  function makeRequestId() {
+    return "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  }
+  function monthKeyOf(y, m) { return y * 12 + (m - 1); }
+  function monthOfDateStr(dateStr) {
+    const d = parseDateStr(dateStr);
+    return { y: d.getFullYear(), m: d.getMonth() + 1 };
+  }
+
+  /* =====================================================================
+   *  화면 요소
+   * ===================================================================== */
+
+  const demoBar = document.getElementById("demoBar");
+  const bookScreen = document.getElementById("bookScreen");
+  const doneScreen = document.getElementById("doneScreen");
+  const calTitle = document.getElementById("calTitle");
+  const calPrev = document.getElementById("calPrev");
+  const calNext = document.getElementById("calNext");
+  const calGrid = document.getElementById("calGrid");
+  const timeStep = document.getElementById("timeStep");
+  const slotArea = document.getElementById("slotArea");
+  const slotNotice = document.getElementById("slotNotice");
+  const selectedDateLabel = document.getElementById("selectedDateLabel");
+  const bookForm = document.getElementById("bookForm");
+  const pickedSummary = document.getElementById("pickedSummary");
+  const submitBtn = document.getElementById("submitBtn");
+  const submitError = document.getElementById("submitError");
+  const doneSummary = document.getElementById("doneSummary");
+  const doneTitle = document.getElementById("doneTitle");
+  const doneDemoNote = document.getElementById("doneDemoNote");
+  const againBtn = document.getElementById("againBtn");
+
+  const FIELDS = {
+    name: { input: document.getElementById("fName"), err: document.getElementById("err-name") },
+    phone: { input: document.getElementById("fPhone"), err: document.getElementById("err-phone") },
+    carModel: { input: document.getElementById("fCar"), err: document.getElementById("err-carModel") },
+    plate: { input: document.getElementById("fPlate"), err: document.getElementById("err-plate") },
+    note: { input: document.getElementById("fNote"), err: document.getElementById("err-note") }
+  };
+
+  /* =====================================================================
+   *  상태
+   * ===================================================================== */
+
+  const state = {
+    dates: [],
+    todayStr: null,
+    minDate: null,
+    maxDate: null,
+    minMonthKey: 0,
+    maxMonthKey: 0,
+    viewMonth: null,
+    avail: {},
+    selectedDate: null,
+    selectedTime: null,
+    booked: [],
+    closed: false,
+    loading: false,
+    loadError: null,
+    submitting: false
+  };
+  let loadSeq = 0;
+  let pendingSubmit = { id: null, hash: null };
+
+  /* =====================================================================
+   *  데모(미리보기) 모드
+   * ===================================================================== */
+
+  function hashStr(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function readDemoExtra() {
+    try {
+      const raw = storageGet(DEMO_KEY);
+      const obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === "object") ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function writeDemoExtra(obj) {
+    try { storageSet(DEMO_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+  // 데모 모드의 날짜별 마감 슬롯(항상 같은 날짜 → 같은 결과)
+  function demoBookedSlots(dateStr, extra) {
+    const slots = slotsForDateStr(dateStr);
+    if (!slots.length) return [];
+    const rand = mulberry32(hashStr(dateStr + "|smartcar-v1"));
+    const booked = [];
+    slots.forEach(function (t) {
+      const r = rand();
+      if (r < 0.32) booked.push(t);
+    });
+    const add = (extra && extra[dateStr]) || [];
+    add.forEach(function (t) { if (slots.indexOf(t) !== -1 && booked.indexOf(t) === -1) booked.push(t); });
+    return booked;
+  }
+  function demoGetBooked(dateStr) {
+    return new Promise(function (resolve) {
+      setTimeout(function () {
+        const slots = slotsForDateStr(dateStr);
+        if (!slots.length) { resolve({ closed: true, booked: [] }); return; }
+        resolve({ closed: false, booked: demoBookedSlots(dateStr, readDemoExtra()) });
+      }, 320);
+    });
+  }
+  // 데모 모드에서는 달력의 "마감" 표시를 위해 날짜별 마감 현황을 미리 계산해 둡니다.
+  function seedDemoAvailability() {
+    const extra = readDemoExtra();
+    state.dates.forEach(function (d) {
+      if (d.off) return;
+      state.avail[d.dateStr] = { closed: false, booked: demoBookedSlots(d.dateStr, extra) };
+    });
+  }
+  function demoSubmit(payload) {
+    return new Promise(function (resolve) {
+      setTimeout(function () {
+        const extra = readDemoExtra();
+        const booked = extra[payload.date] || [];
+        if (booked.indexOf(payload.time) !== -1) {
+          resolve({ ok: false, code: "TAKEN", message: "방금 다른 예약 신청이 들어갔어요. 다른 시간을 골라 주세요." });
+          return;
+        }
+        booked.push(payload.time);
+        extra[payload.date] = booked;
+        writeDemoExtra(extra);
+        resolve({ ok: true, code: "OK", date: payload.date, time: payload.time });
+      }, 600);
+    });
+  }
+
+  /* =====================================================================
+   *  실제 Apps Script 통신 (doGet / doPost)
+   * ===================================================================== */
+
+  function apiUrlWith(params) {
+    const base = APPS_SCRIPT_URL.trim();
+    const sep = base.indexOf("?") === -1 ? "?" : "&";
+    return base + sep + params;
+  }
+
+  async function apiGetBooked(dateStr) {
+    const url = apiUrlWith("date=" + encodeURIComponent(dateStr));
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
+    try {
+      const res = await fetch(url, {
+        method: "GET",
+        redirect: "follow",
+        cache: "no-store",
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      const data = parseJsonSafe(await res.text());
+      if (!data || typeof data !== "object") throw new Error("응답을 읽지 못했어요");
+      if (!data.ok) throw new Error(data.message || "예약 현황을 불러오지 못했어요");
+      return {
+        closed: !!data.closed,
+        booked: Array.isArray(data.booked) ? data.booked.map(String) : []
+      };
+    } catch (err) {
+      // 네트워크·CORS 문제로 fetch가 막히면 JSONP 방식으로 한 번 더 시도합니다.
+      try {
+        return await jsonpGetBooked(dateStr);
+      } catch (err2) {
+        throw err;
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function jsonpGetBooked(dateStr) {
+    return new Promise(function (resolve, reject) {
+      const cbName = "__smartcarCb" + Math.floor(Math.random() * 1e9);
+      const url = apiUrlWith("date=" + encodeURIComponent(dateStr) + "&callback=" + cbName);
+      const script = document.createElement("script");
+      let done = false;
+      function cleanup() {
+        clearTimeout(timer);
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+      const timer = setTimeout(function () { if (done) return; done = true; cleanup(); reject(new Error("시간이 오래 걸려요")); }, 15000);
+      window[cbName] = function (data) {
+        if (done) return; done = true; cleanup();
+        if (data && data.ok) {
+          resolve({ closed: !!data.closed, booked: Array.isArray(data.booked) ? data.booked.map(String) : [] });
+        } else {
+          reject(new Error((data && data.message) || "예약 현황을 불러오지 못했어요"));
+        }
+      };
+      script.onerror = function () { if (done) return; done = true; cleanup(); reject(new Error("네트워크 연결을 확인해 주세요")); };
+      script.src = url;
+      document.head.appendChild(script);
+    });
+  }
+
+  async function apiPostOnce(payload) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+    try {
+      // Content-Type을 text/plain으로 보내야 CORS 사전 요청(preflight)에 막히지 않습니다.
+      const res = await fetch(APPS_SCRIPT_URL.trim(), {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      const data = parseJsonSafe(await res.text());
+      if (!data || typeof data !== "object") throw new Error("예약 응답을 읽지 못했어요");
+      return data;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function apiSubmitBooking(payload) {
+    try {
+      return await apiPostOnce(payload);
+    } catch (err) {
+      // 통신이 잠깐 끊긴 경우 같은 requestId로 한 번만 다시 보냅니다(중복 예약 방지).
+      await new Promise(function (r) { setTimeout(r, 700); });
+      return await apiPostOnce(payload);
+    }
+  }
+
+  /* =====================================================================
+   *  날짜·시간 렌더링
+   * ===================================================================== */
+
+  function buildDates() {
+    const now = new Date();
+    const list = [];
+    for (let i = 0; i <= DAYS_AHEAD; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+      list.push({
+        dateStr: toDateStr(d),
+        day: d.getDate(),
+        month: d.getMonth() + 1,
+        wd: d.getDay(),
+        isToday: i === 0,
+        off: d.getDay() === 0
+      });
+    }
+    state.dates = list;
+    state.todayStr = list[0].dateStr;
+    state.minDate = list[0].dateStr;
+    state.maxDate = list[list.length - 1].dateStr;
+    const minM = monthOfDateStr(state.minDate);
+    const maxM = monthOfDateStr(state.maxDate);
+    state.minMonthKey = monthKeyOf(minM.y, minM.m);
+    state.maxMonthKey = monthKeyOf(maxM.y, maxM.m);
+    state.viewMonth = minM;
+  }
+
+  // 그 날짜의 예약 상태: "open" | "full" | "closed" | "unknown"(아직 조회 안 된 날)
+  function availStatus(dateStr) {
+    const a = state.avail[dateStr];
+    if (!a) return "unknown";
+    if (a.closed) return "closed";
+    const slots = slotsForDateStr(dateStr);
+    if (!slots.length) return "closed";
+    const bookedSet = {};
+    (a.booked || []).forEach(function (t) { bookedSet[t] = true; });
+    for (let i = 0; i < slots.length; i++) {
+      if (!bookedSet[slots[i]] && !isPastSlot(dateStr, slots[i])) return "open";
+    }
+    return "full";
+  }
+
+  function renderCalendar() {
+    const view = state.viewMonth;
+    if (!view || !calGrid) return;
+    const key = monthKeyOf(view.y, view.m);
+    calTitle.textContent = view.y + "년 " + view.m + "월";
+    calPrev.disabled = key <= state.minMonthKey;
+    calNext.disabled = key >= state.maxMonthKey;
+
+    const firstWd = new Date(view.y, view.m - 1, 1).getDay();
+    const daysInMonth = new Date(view.y, view.m, 0).getDate();
+    const todayStr = state.todayStr;
+    let html = "";
+    for (let i = 0; i < firstWd; i++) html += '<span class="cal-day cal-blank" aria-hidden="true"></span>';
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const wd = new Date(view.y, view.m - 1, day).getDay();
+      const dateStr = view.y + "-" + pad2(view.m) + "-" + pad2(day);
+      const inRange = dateStr >= state.minDate && dateStr <= state.maxDate;
+      const isToday = dateStr === todayStr;
+      const isSel = dateStr === state.selectedDate;
+      let cls = "cal-day";
+      let tag = "";
+      let stateText = "";
+      let disabled = false;
+      if (isToday) cls += " is-today";
+
+      if (!inRange) {
+        cls += " is-out";
+        disabled = true;
+        stateText = dateStr < state.minDate ? "지난 날짜" : "신청 기간이 아닌 날짜";
+      } else if (wd === 0) {
+        cls += " is-sun is-off";
+        disabled = true;
+        tag = "휴무";
+        stateText = "정기휴무";
+      } else {
+        const st = availStatus(dateStr);
+        if (st === "full") { cls += " is-full"; tag = "마감"; stateText = "예약 마감"; }
+        else if (st === "closed") { cls += " is-sun is-off"; disabled = true; tag = "휴무"; stateText = "정기휴무"; }
+        else if (st === "open") { stateText = "예약 가능"; }
+        if (isSel) cls += " is-selected";
+        if (!disabled && !tag) {
+          if (isToday) tag = "오늘";
+          else if (isSel) tag = "선택";
+        }
+      }
+
+      const label = view.m + "월 " + day + "일 " + DAY_NAMES[wd] + "요일" +
+        (isToday ? ", 오늘" : "") +
+        (stateText ? ", " + stateText : "") +
+        (isSel ? ", 선택됨" : "");
+
+      html += '<button type="button" class="' + cls + '"' +
+        (disabled ? "" : ' data-date="' + dateStr + '" aria-pressed="' + (isSel ? "true" : "false") + '"') +
+        (isToday ? ' aria-current="date"' : "") +
+        (disabled ? ' disabled aria-disabled="true"' : "") +
+        ' aria-label="' + escapeHtml(label) + '">' +
+        '<span class="cal-num">' + day + "</span>" +
+        '<span class="cal-tag">' + (tag || "&nbsp;") + "</span>" +
+        "</button>";
+    }
+    calGrid.innerHTML = html;
+  }
+
+  function shiftMonth(delta) {
+    const cur = state.viewMonth;
+    if (!cur || !delta) return;
+    const next = new Date(cur.y, cur.m - 1 + delta, 1);
+    const key = monthKeyOf(next.getFullYear(), next.getMonth() + 1);
+    if (key < state.minMonthKey || key > state.maxMonthKey) return;
+    state.viewMonth = { y: next.getFullYear(), m: next.getMonth() + 1 };
+    renderCalendar();
+  }
+
+  function scrollToTimeSection() {
+    if (!timeStep || !timeStep.scrollIntoView) return;
+    let reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+    try { timeStep.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+    catch (e) { timeStep.scrollIntoView(); }
+  }
+
+  function renderSelectedDate() {
+    selectedDateLabel.textContent = state.selectedDate ? dateLabelShort(state.selectedDate) : "";
+    renderPicked();
+    updateSubmitState();
+  }
+
+  function renderSlots() {
+    const dateStr = state.selectedDate;
+    if (!dateStr) { slotArea.innerHTML = ""; return; }
+    const slots = slotsForDateStr(dateStr);
+
+    if (state.loading) {
+      const n = slots.length || 10;
+      let html = '<div class="slot-grid" aria-hidden="true">';
+      for (let i = 0; i < n; i++) html += '<div class="slot skeleton"></div>';
+      html += '</div><p class="hint">예약 현황을 확인하고 있어요…</p>';
+      slotArea.innerHTML = html;
+      return;
+    }
+
+    if (state.loadError) {
+      slotArea.innerHTML = '<div class="notice error" role="alert">' + escapeHtml(state.loadError) +
+        '<br /><button type="button" class="notice-btn" data-action="retry">다시 불러오기</button></div>';
+      return;
+    }
+
+    if (state.closed || slots.length === 0) {
+      slotArea.innerHTML = '<div class="notice info">이 날은 정기휴무예요. 다른 날짜를 골라 주세요.</div>';
+      return;
+    }
+
+    const bookedSet = {};
+    state.booked.forEach(function (t) { bookedSet[t] = true; });
+
+    if (state.selectedTime &&
+        (slots.indexOf(state.selectedTime) === -1 || bookedSet[state.selectedTime] || isPastSlot(dateStr, state.selectedTime))) {
+      state.selectedTime = null;
+      renderPicked();
+      updateSubmitState();
+    }
+
+    let anyAvailable = false;
+    let anyBookedNotPast = false;
+    let html = '<div class="slot-grid">';
+    slots.forEach(function (t) {
+      if (isPastSlot(dateStr, t)) {
+        html += '<button type="button" class="slot is-past" disabled aria-disabled="true">' +
+          '<span class="slot-time">' + t + '</span><span class="slot-state">지난 시간</span></button>';
+        return;
+      }
+      if (bookedSet[t]) {
+        anyBookedNotPast = true;
+        html += '<button type="button" class="slot is-booked" disabled aria-disabled="true">' +
+          '<span class="slot-time">' + t + '</span><span class="slot-state">예약 마감</span></button>';
+        return;
+      }
+      anyAvailable = true;
+      const sel = state.selectedTime === t;
+      html += '<button type="button" class="slot" data-time="' + t + '" aria-pressed="' + (sel ? "true" : "false") + '">' +
+        '<span class="slot-time">' + t + '</span><span class="slot-state">' + (sel ? "선택됨" : "예약 가능") + "</span></button>";
+    });
+    html += "</div>";
+
+    if (!anyAvailable) {
+      html += '<div class="notice warn">' +
+        (anyBookedNotPast
+          ? "이 날은 예약 신청이 다 찼어요. 다른 날짜를 골라 주세요."
+          : "오늘 남은 시간이 없어요. 다른 날짜를 골라 주세요.") +
+        "</div>";
+    }
+    slotArea.innerHTML = html;
+  }
+
+  function renderPicked() {
+    if (state.selectedDate && state.selectedTime) {
+      pickedSummary.classList.remove("empty");
+      pickedSummary.innerHTML = "<span>선택한 시간</span><span class=\"picked-val\">" +
+        dateLabelShort(state.selectedDate) + " " + state.selectedTime + " ~ " + endTimeOf(state.selectedTime) + "</span>";
+    } else {
+      pickedSummary.classList.add("empty");
+      pickedSummary.innerHTML = "<span>날짜와 시간을 먼저 골라 주세요</span>";
+    }
+  }
+
+  function updateSubmitState() {
+    const ready = !!(state.selectedDate && state.selectedTime) && !state.submitting;
+    submitBtn.disabled = !ready;
+    submitBtn.textContent = state.submitting ? "예약 신청 보내는 중…" : "예약 신청하기";
+  }
+
+  function showSlotNotice(msg) { slotNotice.textContent = msg; slotNotice.hidden = false; }
+  function hideSlotNotice() { slotNotice.hidden = true; slotNotice.textContent = ""; }
+
+  /* =====================================================================
+   *  예약 현황 불러오기 / 날짜·시간 선택
+   * ===================================================================== */
+
+  // 날짜별 마감 현황을 기억해 두고, 달력에 보이는 날의 표시가 바뀌면 달력을 다시 그립니다.
+  function setAvail(dateStr, closed, booked) {
+    const before = availStatus(dateStr);
+    state.avail[dateStr] = { closed: !!closed, booked: (booked || []).slice() };
+    const after = availStatus(dateStr);
+    if (before === after) return;
+    const m = monthOfDateStr(dateStr);
+    if (state.viewMonth && state.viewMonth.y === m.y && state.viewMonth.m === m.m) renderCalendar();
+  }
+
+  function loadAvailability(dateStr) {
+    const seq = ++loadSeq;
+    state.loading = true;
+    state.loadError = null;
+    state.closed = false;
+    state.booked = [];
+    renderSlots();
+
+    const request = IS_DEMO ? demoGetBooked(dateStr) : apiGetBooked(dateStr);
+    return request.then(function (res) {
+      if (seq !== loadSeq) return;
+      state.loading = false;
+      state.closed = !!res.closed;
+      state.booked = res.booked || [];
+      renderSlots();
+      setAvail(dateStr, state.closed, state.booked);
+    }).catch(function () {
+      if (seq !== loadSeq) return;
+      state.loading = false;
+      state.loadError = "예약 현황을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
+      renderSlots();
+    });
+  }
+
+  function selectDate(dateStr) {
+    if (!dateStr || dateStr === state.selectedDate) return;
+    state.selectedDate = dateStr;
+    state.selectedTime = null;
+    hideSlotNotice();
+    state.viewMonth = monthOfDateStr(dateStr);
+    renderCalendar();
+    renderSelectedDate();
+    loadAvailability(dateStr);
+    scrollToTimeSection();
+  }
+
+  function selectTime(time) {
+    state.selectedTime = time;
+    hideSlotNotice();
+    if (submitError) submitError.hidden = true;
+    renderSlots();
+    renderPicked();
+    updateSubmitState();
+    const infoHead = document.getElementById("lblInfo");
+    if (infoHead && infoHead.scrollIntoView) {
+      try { infoHead.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+    }
+  }
+
+  /* =====================================================================
+   *  입력값 검사
+   * ===================================================================== */
+
+  function clearErrors() {
+    Object.keys(FIELDS).forEach(function (k) {
+      FIELDS[k].err.textContent = "";
+      FIELDS[k].err.classList.remove("show");
+      FIELDS[k].input.removeAttribute("aria-invalid");
+    });
+  }
+
+  function setFieldError(key, msg) {
+    const f = FIELDS[key];
+    f.err.textContent = msg || "";
+    f.err.classList.toggle("show", !!msg);
+    if (msg) f.input.setAttribute("aria-invalid", "true");
+    else f.input.removeAttribute("aria-invalid");
+  }
+
+  function readForm() {
+    return {
+      name: FIELDS.name.input.value.trim(),
+      phone: FIELDS.phone.input.value.trim(),
+      carModel: FIELDS.carModel.input.value.trim(),
+      plate: FIELDS.plate.input.value.trim(),
+      note: FIELDS.note.input.value.trim()
+    };
+  }
+
+  function validateForm(v) {
+    const errors = {};
+    if (!v.name) errors.name = "이름을 적어 주세요.";
+    else if (v.name.length > 20) errors.name = "이름은 20자까지 적을 수 있어요.";
+
+    const digits = digitsOnly(v.phone);
+    if (!digits) errors.phone = "연락처를 적어 주세요.";
+    else if (digits.length < 9 || digits.length > 11) errors.phone = "연락처를 정확히 적어 주세요. (예: 010-1234-5678)";
+
+    if (!v.carModel) errors.carModel = "차종을 적어 주세요.";
+    else if (v.carModel.length > 40) errors.carModel = "차종은 40자까지 적을 수 있어요.";
+
+    if (!v.plate) errors.plate = "차량번호를 적어 주세요.";
+    else if (v.plate.length > 16) errors.plate = "차량번호는 16자까지 적을 수 있어요.";
+
+    if (v.note.length > 300) errors.note = "요청 사항은 300자까지 적을 수 있어요.";
+
+    return errors;
+  }
+
+  function formatPhoneInput(raw) {
+    const d = digitsOnly(raw).slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.length <= 7) return d.slice(0, 3) + "-" + d.slice(3);
+    if (d.length <= 10) return d.slice(0, 3) + "-" + d.slice(3, d.length - 4) + "-" + d.slice(-4);
+    return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+  }
+
+  /* =====================================================================
+   *  신청 제출
+   * ===================================================================== */
+
+  function showSubmitError(msg) {
+    submitError.textContent = msg;
+    submitError.hidden = false;
+  }
+
+  function finishBooking(payload, res) {
+    const confirmed = {
+      date: (res && res.date) || payload.date,
+      time: (res && res.time) || payload.time,
+      name: payload.name,
+      phone: payload.phone,
+      carModel: payload.carModel,
+      plate: payload.plate,
+      note: payload.note
+    };
+    const rows = [
+      ["날짜", dateLabelLong(confirmed.date)],
+      ["시간", confirmed.time + " ~ " + endTimeOf(confirmed.time) + " (1시간)"],
+      ["이름", confirmed.name],
+      ["연락처", confirmed.phone],
+      ["차종", confirmed.carModel],
+      ["차량번호", confirmed.plate]
+    ];
+    if (confirmed.note) rows.push(["요청 사항", confirmed.note]);
+    doneSummary.innerHTML = rows.map(function (r) {
+      return '<div class="row"><dt>' + r[0] + "</dt><dd>" + escapeHtml(r[1]) + "</dd></div>";
+    }).join("");
+    doneDemoNote.hidden = !IS_DEMO;
+
+    // 돌아왔을 때 바로 마감으로 보이도록 기억해 둡니다.
+    if (state.booked.indexOf(confirmed.time) === -1) state.booked.push(confirmed.time);
+    const av = state.avail[confirmed.date] || { closed: false, booked: [] };
+    if (av.booked.indexOf(confirmed.time) === -1) av.booked.push(confirmed.time);
+    state.avail[confirmed.date] = av;
+
+    state.selectedTime = null;
+    bookScreen.hidden = true;
+    doneScreen.hidden = false;
+    window.scrollTo(0, 0);
+    try { doneTitle.focus(); } catch (e) {}
+  }
+
+  async function handleSubmit(ev) {
+    ev.preventDefault();
+    if (state.submitting) return;
+    if (submitError) submitError.hidden = true;
+
+    const values = readForm();
+    const errors = validateForm(values);
+    clearErrors();
+    let firstInvalid = null;
+    Object.keys(errors).forEach(function (k) {
+      setFieldError(k, errors[k]);
+      if (!firstInvalid) firstInvalid = FIELDS[k].input;
+    });
+    if (firstInvalid) {
+      try { firstInvalid.focus(); firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+      return;
+    }
+
+    if (!state.selectedDate || !state.selectedTime) {
+      showSlotNotice("날짜와 시간을 먼저 골라 주세요.");
+      try { document.getElementById("lblTime").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+      return;
+    }
+
+    const payload = {
+      action: "book",
+      date: state.selectedDate,
+      time: state.selectedTime,
+      name: values.name,
+      phone: values.phone,
+      carModel: values.carModel,
+      plate: values.plate,
+      note: values.note
+    };
+
+    // 같은 내용을 다시 보낼 때는 같은 requestId(중복 예약 방지)
+    const hash = JSON.stringify(payload);
+    if (!pendingSubmit.id || pendingSubmit.hash !== hash) {
+      pendingSubmit = { id: makeRequestId(), hash: hash };
+    }
+    payload.requestId = pendingSubmit.id;
+
+    state.submitting = true;
+    updateSubmitState();
+
+    try {
+      const res = IS_DEMO ? await demoSubmit(payload) : await apiSubmitBooking(payload);
+      if (res && res.ok) {
+        pendingSubmit = { id: null, hash: null };
+        finishBooking(payload, res);
+      } else if (res && res.code === "TAKEN") {
+        state.selectedTime = null;
+        renderPicked();
+        showSlotNotice("방금 다른 예약 신청이 들어갔어요. 다른 시간을 골라 주세요.");
+        await loadAvailability(state.selectedDate);
+      } else {
+        showSubmitError((res && res.message) || "예약 신청을 보내지 못했어요. 잠시 후 다시 시도해 주세요.");
+      }
+    } catch (err) {
+      showSubmitError("예약 신청을 보내지 못했어요. 잠시 후 다시 시도하시거나 " + SHOP.phone + "로 전화 주세요.");
+    } finally {
+      state.submitting = false;
+      updateSubmitState();
+    }
+  }
+
+  /* =====================================================================
+   *  이벤트 연결
+   * ===================================================================== */
+
+  function bindEvents() {
+    calPrev.addEventListener("click", function () { shiftMonth(-1); });
+    calNext.addEventListener("click", function () { shiftMonth(1); });
+
+    calGrid.addEventListener("click", function (ev) {
+      const cell = ev.target.closest ? ev.target.closest(".cal-day[data-date]") : null;
+      if (!cell || cell.disabled) return;
+      const dateStr = cell.getAttribute("data-date");
+      if (dateStr === state.selectedDate) { scrollToTimeSection(); return; }
+      const hadFocus = document.activeElement === cell;
+      selectDate(dateStr);
+      // 달력을 다시 그리면서 사라진 버튼의 키보드 포커스를 같은 날짜로 돌려 둡니다.
+      if (hadFocus) {
+        const again = calGrid.querySelector('.cal-day[data-date="' + dateStr + '"]');
+        if (again) { try { again.focus({ preventScroll: true }); } catch (e) {} }
+      }
+    });
+
+    slotArea.addEventListener("click", function (ev) {
+      const target = ev.target;
+      const retry = target.closest ? target.closest('[data-action="retry"]') : null;
+      if (retry) { loadAvailability(state.selectedDate); return; }
+      const btn = target.closest ? target.closest(".slot[data-time]") : null;
+      if (!btn || btn.disabled) return;
+      selectTime(btn.getAttribute("data-time"));
+    });
+
+    bookForm.addEventListener("submit", handleSubmit);
+
+    FIELDS.name.input.addEventListener("input", function () { setFieldError("name", ""); });
+    FIELDS.phone.input.addEventListener("input", function () {
+      const v = formatPhoneInput(FIELDS.phone.input.value);
+      FIELDS.phone.input.value = v;
+      setFieldError("phone", "");
+    });
+    FIELDS.carModel.input.addEventListener("input", function () { setFieldError("carModel", ""); });
+    FIELDS.plate.input.addEventListener("input", function () {
+      const pos = FIELDS.plate.input.selectionStart;
+      FIELDS.plate.input.value = FIELDS.plate.input.value.toUpperCase();
+      try { FIELDS.plate.input.setSelectionRange(pos, pos); } catch (e) {}
+      setFieldError("plate", "");
+    });
+    FIELDS.note.input.addEventListener("input", function () { setFieldError("note", ""); });
+
+    againBtn.addEventListener("click", startNewBooking);
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState !== "visible") return;
+      if (!doneScreen.hidden) return;
+      if (state.selectedDate && !state.loading) loadAvailability(state.selectedDate);
+    });
+  }
+
+  function startNewBooking() {
+    doneScreen.hidden = true;
+    bookScreen.hidden = false;
+    bookForm.reset();
+    clearErrors();
+    submitError.hidden = true;
+    hideSlotNotice();
+    pendingSubmit = { id: null, hash: null };
+
+    const firstOpen = state.dates.find(function (d) { return !d.off; });
+    state.selectedDate = firstOpen ? firstOpen.dateStr : null;
+    state.selectedTime = null;
+    if (state.selectedDate) state.viewMonth = monthOfDateStr(state.selectedDate);
+    renderCalendar();
+    renderSelectedDate();
+    if (state.selectedDate) loadAvailability(state.selectedDate);
+    window.scrollTo(0, 0);
+  }
+
+  /* =====================================================================
+   *  시작
+   * ===================================================================== */
+
+  function init() {
+    if (IS_DEMO) demoBar.hidden = false;
+    buildDates();
+    if (IS_DEMO) seedDemoAvailability();
+    const firstOpen = state.dates.find(function (d) { return !d.off; });
+    state.selectedDate = firstOpen ? firstOpen.dateStr : null;
+    if (state.selectedDate) state.viewMonth = monthOfDateStr(state.selectedDate);
+    renderCalendar();
+    renderSelectedDate();
+    bindEvents();
+    if (state.selectedDate) loadAvailability(state.selectedDate);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
