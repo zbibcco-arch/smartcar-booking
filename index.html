@@ -580,13 +580,36 @@
     padding: 12px 14px;
     margin: 0 0 12px;
   }
-  .consent-text {
-    margin: 0 0 10px;
+  .consent-title {
+    margin: 0 0 7px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -0.01em;
+  }
+  .consent-list {
+    margin: 0 0 11px;
+    padding: 0;
+    list-style: none;
     font-size: 12.5px;
     font-weight: 600;
     color: var(--navy);
     line-height: 1.55;
     word-break: keep-all;
+  }
+  .consent-list li { position: relative; padding-left: 10px; }
+  .consent-list li::before {
+    content: "-";
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-weight: 700;
+  }
+  .consent-list a {
+    color: var(--navy);
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   .consent-label {
     display: flex;
@@ -811,10 +834,16 @@
           <div class="notice error" id="submitError" role="alert" hidden></div>
 
           <div class="consent-box" id="consentBox">
-            <p class="consent-text" id="consentText">예약 확인과 연락을 위해 이름, 연락처, 차종, 차량번호, 증상·요청사항을 수집·이용합니다. 방문 완료 후 6개월 보관 뒤 파기하며, 삭제 요청 시 즉시 지웁니다. 동의를 거부할 수 있으나 온라인 예약 신청이 제한됩니다.</p>
+            <p class="consent-title" id="consentTitle">개인정보 수집·이용 안내</p>
+            <ul class="consent-list" id="consentList" aria-labelledby="consentTitle">
+              <li>받는 이유: 예약 확인과 연락</li>
+              <li>받는 정보: 이름, 연락처, 차종, 차량번호, 적어 주신 증상</li>
+              <li>보관 기간: 방문일부터 1년, 이후 삭제</li>
+              <li>동의하지 않으셔도 돼요. 이 경우 온라인 예약 대신 <a href="tel:050714269054">전화로 예약</a>해 주세요.</li>
+            </ul>
             <label class="consent-label" id="consentLabel" for="privacyConsent">
-              <input type="checkbox" id="privacyConsent" name="consent" aria-describedby="consentText err-consent" />
-              <span>[필수] 개인정보 수집·이용에 동의합니다</span>
+              <input type="checkbox" id="privacyConsent" name="consent" aria-describedby="consentTitle consentList err-consent" />
+              <span>위 내용에 동의합니다 (필수)</span>
             </label>
             <p class="err" id="err-consent" role="alert"></p>
           </div>
