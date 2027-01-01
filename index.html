@@ -572,6 +572,52 @@
   .fineprint b { color: var(--navy); font-weight: 700; }
   #submitError { margin: 0 0 12px; }
 
+  /* ---------- 개인정보 수집·이용 동의 ---------- */
+  .consent-box {
+    background: var(--soft-navy);
+    border: 1.5px solid #C9D3EE;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 0 0 12px;
+  }
+  .consent-text {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.55;
+    word-break: keep-all;
+  }
+  .consent-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--soft-yellow);
+    border: 1.5px solid #E8D77F;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.4;
+    word-break: keep-all;
+    cursor: pointer;
+  }
+  .consent-label input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--navy);
+    cursor: pointer;
+  }
+  .consent-label.is-invalid {
+    border-color: var(--err);
+    background: var(--err-bg);
+  }
+  #err-consent { margin: 8px 0 0; }
+
   /* ---------- 신청 완료 화면 ---------- */
   .done-card {
     background: #fff;
@@ -764,6 +810,15 @@
 
           <div class="notice error" id="submitError" role="alert" hidden></div>
 
+          <div class="consent-box" id="consentBox">
+            <p class="consent-text" id="consentText">예약 확인과 연락을 위해 이름, 연락처, 차종, 차량번호, 증상·요청사항을 수집·이용합니다. 방문 완료 후 6개월 보관 뒤 파기하며, 삭제 요청 시 즉시 지웁니다. 동의를 거부할 수 있으나 온라인 예약 신청이 제한됩니다.</p>
+            <label class="consent-label" id="consentLabel" for="privacyConsent">
+              <input type="checkbox" id="privacyConsent" name="consent" aria-describedby="consentText err-consent" />
+              <span>[필수] 개인정보 수집·이용에 동의합니다</span>
+            </label>
+            <p class="err" id="err-consent" role="alert"></p>
+          </div>
+
           <button type="submit" class="btn-primary" id="submitBtn" disabled>예약 신청하기</button>
           <p class="fineprint">사장님 확인 후 <b>확정 안내 문자</b>를 보내드려요.<br />부품 확인이나 작업 시간에 따라 시간이 조정될 수 있어요.</p>
         </form>
@@ -923,6 +978,10 @@
   const pickedSummary = document.getElementById("pickedSummary");
   const submitBtn = document.getElementById("submitBtn");
   const submitError = document.getElementById("submitError");
+  const consentBox = document.getElementById("consentBox");
+  const consentCheck = document.getElementById("privacyConsent");
+  const consentLabel = document.getElementById("consentLabel");
+  const consentErr = document.getElementById("err-consent");
   const doneSummary = document.getElementById("doneSummary");
   const doneTitle = document.getElementById("doneTitle");
   const doneDemoNote = document.getElementById("doneDemoNote");
@@ -1481,6 +1540,22 @@
     submitError.hidden = false;
   }
 
+  function clearConsentError() {
+    consentErr.textContent = "";
+    consentErr.classList.remove("show");
+    consentCheck.removeAttribute("aria-invalid");
+    consentLabel.classList.remove("is-invalid");
+  }
+
+  function showConsentError() {
+    consentErr.textContent = "개인정보 수집·이용에 동의해 주세요.";
+    consentErr.classList.add("show");
+    consentCheck.setAttribute("aria-invalid", "true");
+    consentLabel.classList.add("is-invalid");
+    try { consentCheck.focus(); } catch (e) {}
+    try { consentBox.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+  }
+
   function finishBooking(payload, res) {
     const confirmed = {
       date: (res && res.date) || payload.date,
@@ -1539,6 +1614,11 @@
     if (!state.selectedDate || !state.selectedTime) {
       showSlotNotice("날짜와 시간을 먼저 골라 주세요.");
       try { document.getElementById("lblTime").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+      return;
+    }
+
+    if (!consentCheck || !consentCheck.checked) {
+      showConsentError();
       return;
     }
 
@@ -1632,6 +1712,12 @@
     });
     FIELDS.note.input.addEventListener("input", function () { setFieldError("note", ""); });
 
+    if (consentCheck) {
+      consentCheck.addEventListener("change", function () {
+        if (consentCheck.checked) clearConsentError();
+      });
+    }
+
     againBtn.addEventListener("click", startNewBooking);
 
     document.addEventListener("visibilitychange", function () {
@@ -1646,6 +1732,7 @@
     bookScreen.hidden = false;
     bookForm.reset();
     clearErrors();
+    clearConsentError();
     submitError.hidden = true;
     hideSlotNotice();
     pendingSubmit = { id: null, hash: null };
